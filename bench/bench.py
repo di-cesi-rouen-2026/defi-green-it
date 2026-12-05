@@ -137,7 +137,9 @@ def main():
             pass
         last = g["historique"][-1] if g["historique"] else None
         entry = {"t": now, "sha": sha}
-        if not os.path.exists(os.path.join(proj, "Defi.csproj")):
+        if os.path.exists(os.path.join(SRC, gid, ".inaccessible")):
+            entry.update(statut="absent", detail="Dépôt pas encore lisible par le classement")
+        elif not os.path.exists(os.path.join(proj, "Defi.csproj")):
             entry.update(statut="absent", detail="Defi/Defi.csproj introuvable")
         if "statut" not in entry:
             out_dir = os.path.join(root, "out", gid)
