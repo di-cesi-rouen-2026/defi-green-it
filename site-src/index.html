@@ -56,6 +56,7 @@ footer b { color: var(--ink); }
 <footer id="foot"></footer>
 <script>
 (function () {
+  var DATA = /github\.io$/.test(location.hostname) ? 'data.json' : 'https://raw.githubusercontent.com/di-cesi-rouen-2026/defi-green-it/gh-pages/data.json';
   var STATUT = { ok: 'Juste', faux: 'Résultat faux', compile: 'Ne compile pas', lent: 'Trop long', erreur: 'Plantage', absent: 'Projet introuvable' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function num(x, d) { return Number(x).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
@@ -95,7 +96,7 @@ footer b { color: var(--ink); }
     document.getElementById('foot').innerHTML = 'Une mesure toutes les 5 à 15 minutes environ. On garde le <b>meilleur score</b> de chaque équipe : une version cassée ne fait rien perdre.' + (stale ? '<br><b>La mesure en ligne semble arrêtée.</b> Mesurez sur votre PC avec le projet Mesure, et notez votre score au tableau.' : '');
   }
   function load() {
-    fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(render).catch(function () {
+    fetch(DATA + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(render).catch(function () {
       document.getElementById('live').innerHTML = '<span class="dot stale"></span>Classement indisponible pour l\'instant';
     });
   }
