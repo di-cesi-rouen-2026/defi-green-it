@@ -1,0 +1,57 @@
+name: Classement
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: classement
+  cancel-in-progress: false
+
+jobs:
+  manche:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Reprendre le classement actuel
+        run: |
+          mkdir -p site
+          if git fetch -q --depth 1 "https://github.com/${{ github.repository }}" gh-pages; then
+            git show FETCH_HEAD:data.json > site/data.json || echo '{"groupes":{},"manches":[]}' > site/data.json
+          else
+            echo '{"groupes":{},"manches":[]}' > site/data.json
+          fi
+          cp site-src/index.html site/index.html
+
+      - name: Récupérer le code des groupes
+        env:
+          TOKEN: ${{ secrets.GROUPES_TOKEN }}
+        run: python3 bench/fetch.py groupes.json sources
+
+      - name: Préparer l'image .NET
+        run: docker pull -q mcr.microsoft.com/dotnet/sdk:10.0
+
+      - name: Mesurer
+        run: python3 bench/bench.py sources site/data.json --lignes 20000
+
+      - name: Publier
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          test -s site/data.json || exit 0
+          cd site
+          git init -q -b gh-pages
+          git add index.html data.json
+          git -c user.name="classement" -c user.email="classement@users.noreply.github.com" commit -q -m "Manche $(date -u +%H:%M)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" gh-pages
