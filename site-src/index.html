@@ -40,6 +40,18 @@ h2.lang small { font-family: 'Inter'; font-size: 14px; font-weight: 700; color: 
 .empty { color: var(--mute); font-size: 18px; padding: 30px; text-align: center; border: 2px dashed var(--line); border-radius: 16px; }
 footer { margin-top: 26px; color: var(--mute); font-size: 14px; line-height: 1.6; }
 footer b { color: var(--ink); }
+.cols { display: grid; gap: 0 28px; }
+@media (min-width: 1100px) {
+  .cols { grid-template-columns: 1fr 1fr; }
+  .cols .row { grid-template-columns: 44px minmax(0, 1.3fr) minmax(90px, .8fr) minmax(120px, 1fr); gap: 12px; padding: 12px 14px; }
+  .cols .trend, .cols .row.head div:last-child { display: none; }
+  .cols .rank { font-size: 28px; }
+  .cols .team { font-size: clamp(17px, 1.5vw, 22px); }
+  .cols .score { font-size: clamp(24px, 2.2vw, 34px); }
+  .cols .chip { font-size: 13px; padding: 3px 10px; }
+  .cols .score.none { font-size: 18px; white-space: nowrap; }
+  h2.lang { margin-top: 10px; }
+}
 @media (max-width: 760px) {
   .row { grid-template-columns: 44px 1fr auto; } .row.head { display: none; }
   .rank { font-size: 26px; } .last, .trend { grid-column: 2 / -1; }
@@ -54,10 +66,12 @@ footer b { color: var(--ink); }
   </div>
   <div class="live" id="live"><span class="dot"></span>Chargement…</div>
 </header>
-<h2 class="lang">Classement C#<small id="ref-cs"></small></h2>
-<div class="board" id="board"></div>
-<h2 class="lang">Classement Python<small id="ref-py"></small></h2>
-<div class="board" id="board-py"></div>
+<div class="cols">
+<section><h2 class="lang">Classement C#<small id="ref-cs"></small></h2>
+<div class="board" id="board"></div></section>
+<section><h2 class="lang">Classement Python<small id="ref-py"></small></h2>
+<div class="board" id="board-py"></div></section>
+</div>
 <footer id="foot"></footer>
 <script>
 (function () {
