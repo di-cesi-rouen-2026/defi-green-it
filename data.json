@@ -1,0 +1,422 @@
+{
+ "groupes": {
+  "green-it-groupe-1": {
+   "nom": "green-it-groupe-1",
+   "meilleur": {
+    "score": 1.01,
+    "temps": 8.536,
+    "t": "2026-12-05T14:16:03+00:00",
+    "sha": "30b6e51"
+   },
+   "historique": [
+    {
+     "t": "2026-12-05T09:21:41+00:00",
+     "sha": "",
+     "statut": "absent",
+     "detail": "Defi/Defi.csproj introuvable"
+    },
+    {
+     "t": "2026-12-05T09:22:52+00:00",
+     "sha": "",
+     "statut": "absent",
+     "detail": "Dépôt pas encore lisible par le classement"
+    },
+    {
+     "t": "2026-12-05T09:29:31+00:00",
+     "sha": "b7e9a3d",
+     "statut": "ok",
+     "temps": 6.803,
+     "score": 1.0
+    },
+    {
+     "t": "2026-12-05T09:32:12+00:00",
+     "sha": "b7e9a3d",
+     "statut": "ok",
+     "temps": 7.808,
+     "score": 0.99
+    },
+    {
+     "t": "2026-12-05T09:37:34+00:00",
+     "sha": "b7e9a3d",
+     "statut": "ok",
+     "temps": 6.359,
+     "score": 1.0
+    },
+    {
+     "t": "2026-12-05T09:44:07+00:00",
+     "sha": "b7e9a3d",
+     "statut": "ok",
+     "temps": 8.614,
+     "score": 0.99
+    },
+    {
+     "t": "2026-12-05T09:50:21+00:00",
+     "sha": "88dc6fd",
+     "statut": "ok",
+     "temps": 8.614,
+     "score": 1.0
+    },
+    {
+     "t": "2026-12-05T14:16:03+00:00",
+     "sha": "30b6e51",
+     "statut": "ok",
+     "temps": 8.536,
+     "score": 1.01
+    },
+    {
+     "t": "2026-12-05T14:56:46+00:00",
+     "sha": "155ecb4",
+     "statut": "ok",
+     "temps": 11.875,
+     "score": 1.0
+    }
+   ]
+  },
+  "green-it-groupe-2": {
+   "nom": "green-it-groupe-2",
+   "meilleur": {
+    "score": 1.01,
+    "temps": 7.714,
+    "t": "2026-12-05T09:32:12+00:00",
+    "sha": "fc9b486"
+   },
+   "historique": [
+    {
+     "t": "2026-12-05T09:21:41+00:00",
+     "sha": "",
+     "statut": "absent",
+     "detail": "Defi/Defi.csproj introuvable"
+    },
+    {
+     "t": "2026-12-05T09:22:52+00:00",
+     "sha": "",
+     "statut": "absent",
+     "detail": "Dépôt pas encore lisible par le classement"
+    },
+    {
+     "t": "2026-12-05T09:29:31+00:00",
+     "sha": "fc9b486",
+     "statut": "ok",
+     "temps": 6.816,
+     "score": 0.99
+    },
+    {
+     "t": "2026-12-05T09:32:12+00:00",
+     "sha": "fc9b486",
+     "statut": "ok",
+     "temps": 7.714,
+     "score": 1.01
+    },
+    {
+     "t": "2026-12-05T09:37:34+00:00",
+     "sha": "fc9b486",
+     "statut": "ok",
+     "temps": 6.371,
+     "score": 1.0
+    },
+    {
+     "t": "2026-12-05T09:44:07+00:00",
+     "sha": "fc9b486",
+     "statut": "ok",
+     "temps": 8.568,
+     "score": 1.0
+    },
+    {
+     "t": "2026-12-05T09:50:21+00:00",
+     "sha": "463b68a",
+     "statut": "ok",
+     "temps": 8.618,
+     "score": 1.0
+    },
+    {
+     "t": "2026-12-05T14:16:03+00:00",
+     "sha": "d870c45",
+     "statut": "ok",
+     "temps": 8.585,
+     "score": 1.0
+    },
+    {
+     "t": "2026-12-05T14:58:45+00:00",
+     "sha": "0a855ac",
+     "statut": "ok",
+     "temps": 11.847,
+     "score": 0.99
+    }
+   ]
+  },
+  "green-it-groupe-3": {
+   "nom": "green-it-groupe-3",
+   "meilleur": {
+    "score": 1.0,
+    "temps": 8.586,
+    "t": "2026-12-05T14:16:03+00:00",
+    "sha": "8e47efb"
+   },
+   "historique": [
+    {
+     "t": "2026-12-05T09:21:41+00:00",
+     "sha": "",
+     "statut": "absent",
+     "detail": "Defi/Defi.csproj introuvable"
+    },
+    {
+     "t": "2026-12-05T09:22:52+00:00",
+     "sha": "",
+     "statut": "absent",
+     "detail": "Dépôt pas encore lisible par le classement"
+    },
+    {
+     "t": "2026-12-05T09:29:31+00:00",
+     "sha": "8141426",
+     "statut": "ok",
+     "temps": 6.851,
+     "score": 0.99
+    },
+    {
+     "t": "2026-12-05T09:32:12+00:00",
+     "sha": "8141426",
+     "statut": "ok",
+     "temps": 7.791,
+     "score": 1.0
+    },
+    {
+     "t": "2026-12-05T09:37:34+00:00",
+     "sha": "8141426",
+     "statut": "ok",
+     "temps": 6.424,
+     "score": 0.99
+    },
+    {
+     "t": "2026-12-05T09:44:07+00:00",
+     "sha": "8141426",
+     "statut": "ok",
+     "temps": 8.57,
+     "score": 1.0
+    },
+    {
+     "t": "2026-12-05T09:50:21+00:00",
+     "sha": "166c17f",
+     "statut": "ok",
+     "temps": 8.649,
+     "score": 1.0
+    },
+    {
+     "t": "2026-12-05T14:16:03+00:00",
+     "sha": "8e47efb",
+     "statut": "ok",
+     "temps": 8.586,
+     "score": 1.0
+    },
+    {
+     "t": "2026-12-05T14:58:45+00:00",
+     "sha": "c7a4cd0",
+     "statut": "ok",
+     "temps": 11.781,
+     "score": 0.99
+    }
+   ]
+  },
+  "green-it-groupe-4": {
+   "nom": "green-it-groupe-4",
+   "meilleur": {
+    "score": 1.01,
+    "temps": 8.564,
+    "t": "2026-12-05T09:50:21+00:00",
+    "sha": "2fcce13"
+   },
+   "historique": [
+    {
+     "t": "2026-12-05T09:21:41+00:00",
+     "sha": "",
+     "statut": "absent",
+     "detail": "Defi/Defi.csproj introuvable"
+    },
+    {
+     "t": "2026-12-05T09:22:52+00:00",
+     "sha": "",
+     "statut": "absent",
+     "detail": "Dépôt pas encore lisible par le classement"
+    },
+    {
+     "t": "2026-12-05T09:29:31+00:00",
+     "sha": "ccd6ce0",
+     "statut": "ok",
+     "temps": 6.854,
+     "score": 0.99
+    },
+    {
+     "t": "2026-12-05T09:32:12+00:00",
+     "sha": "ccd6ce0",
+     "statut": "ok",
+     "temps": 7.644,
+     "score": 1.01
+    },
+    {
+     "t": "2026-12-05T09:37:34+00:00",
+     "sha": "ccd6ce0",
+     "statut": "ok",
+     "temps": 6.399,
+     "score": 0.99
+    },
+    {
+     "t": "2026-12-05T09:44:07+00:00",
+     "sha": "ccd6ce0",
+     "statut": "ok",
+     "temps": 8.622,
+     "score": 0.99
+    },
+    {
+     "t": "2026-12-05T09:50:21+00:00",
+     "sha": "2fcce13",
+     "statut": "ok",
+     "temps": 8.564,
+     "score": 1.01
+    },
+    {
+     "t": "2026-12-05T14:16:03+00:00",
+     "sha": "cebe2af",
+     "statut": "ok",
+     "temps": 8.58,
+     "score": 1.0
+    },
+    {
+     "t": "2026-12-05T14:58:45+00:00",
+     "sha": "b03726e",
+     "statut": "ok",
+     "temps": 11.719,
+     "score": 1.0
+    }
+   ]
+  },
+  "green-it-groupe-5": {
+   "nom": "green-it-groupe-5",
+   "meilleur": {
+    "score": 1.02,
+    "temps": 7.619,
+    "t": "2026-12-05T09:32:12+00:00",
+    "sha": "3aebaf6"
+   },
+   "historique": [
+    {
+     "t": "2026-12-05T09:21:41+00:00",
+     "sha": "",
+     "statut": "absent",
+     "detail": "Defi/Defi.csproj introuvable"
+    },
+    {
+     "t": "2026-12-05T09:22:52+00:00",
+     "sha": "",
+     "statut": "absent",
+     "detail": "Dépôt pas encore lisible par le classement"
+    },
+    {
+     "t": "2026-12-05T09:29:31+00:00",
+     "sha": "3aebaf6",
+     "statut": "ok",
+     "temps": 6.807,
+     "score": 1.0
+    },
+    {
+     "t": "2026-12-05T09:32:12+00:00",
+     "sha": "3aebaf6",
+     "statut": "ok",
+     "temps": 7.619,
+     "score": 1.02
+    },
+    {
+     "t": "2026-12-05T09:37:34+00:00",
+     "sha": "3aebaf6",
+     "statut": "ok",
+     "temps": 6.366,
+     "score": 1.0
+    },
+    {
+     "t": "2026-12-05T09:44:07+00:00",
+     "sha": "3aebaf6",
+     "statut": "ok",
+     "temps": 8.582,
+     "score": 1.0
+    },
+    {
+     "t": "2026-12-05T09:50:21+00:00",
+     "sha": "a3bbb58",
+     "statut": "ok",
+     "temps": 8.606,
+     "score": 1.01
+    },
+    {
+     "t": "2026-12-05T14:16:03+00:00",
+     "sha": "5bd6f30",
+     "statut": "ok",
+     "temps": 8.602,
+     "score": 1.0
+    },
+    {
+     "t": "2026-12-05T14:58:45+00:00",
+     "sha": "78a51d7",
+     "statut": "ok",
+     "temps": 11.888,
+     "score": 0.98
+    }
+   ]
+  }
+ },
+ "manches": [
+  {
+   "t": "2026-12-05T09:21:41+00:00",
+   "lignes": 20000,
+   "depart": 8.552
+  },
+  {
+   "t": "2026-12-05T09:22:52+00:00",
+   "lignes": 20000,
+   "depart": 8.65
+  },
+  {
+   "t": "2026-12-05T09:29:31+00:00",
+   "lignes": 20000,
+   "depart": 6.775
+  },
+  {
+   "t": "2026-12-05T09:32:12+00:00",
+   "lignes": 20000,
+   "depart": 7.757
+  },
+  {
+   "t": "2026-12-05T09:37:34+00:00",
+   "lignes": 20000,
+   "depart": 6.359
+  },
+  {
+   "t": "2026-12-05T09:44:07+00:00",
+   "lignes": 20000,
+   "depart": 8.546
+  },
+  {
+   "t": "2026-12-05T09:50:21+00:00",
+   "lignes": 20000,
+   "depart": 8.657
+  },
+  {
+   "t": "2026-12-05T14:16:03+00:00",
+   "lignes": 20000,
+   "depart": 8.604
+  },
+  {
+   "t": "2026-12-05T14:56:46+00:00",
+   "lignes": 20000,
+   "depart": 11.851
+  },
+  {
+   "t": "2026-12-05T14:58:45+00:00",
+   "lignes": 20000,
+   "depart": 11.685
+  }
+ ],
+ "maj": "2026-12-05T14:58:45+00:00",
+ "veille": "2026-12-05T15:21:51+00:00",
+ "python": {
+  "groupes": {},
+  "manches": []
+ }
+}
