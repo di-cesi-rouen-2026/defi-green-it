@@ -48,7 +48,7 @@ footer b { color: var(--ink); }
 <header>
   <div>
     <h1>Défi <span>Green IT</span></h1>
-    <div class="sub">Même calcul, même machine, mêmes données tirées au hasard. Le score : combien de fois votre version va plus vite que la version de départ. Un résultat faux ne compte pas.</div>
+    <div class="sub">Même calcul, même machine, mêmes données tirées au hasard. Le score : combien de fois votre version est plus rapide que la version d'origine. Si un résultat est faux, la version ne marque pas de point.</div>
   </div>
   <div class="live" id="live"><span class="dot"></span>Chargement…</div>
 </header>
@@ -91,9 +91,10 @@ footer b { color: var(--ink); }
     });
     document.getElementById('board').innerHTML = html;
     var m = (data.manches || []).slice(-1)[0];
-    var stale = data.maj && (Date.now() - new Date(data.maj).getTime()) > 20 * 60000;
-    document.getElementById('live').innerHTML = '<span class="dot' + (stale ? ' stale' : '') + '"></span>Dernière mesure <b>' + (data.maj ? ago(data.maj) : '—') + '</b>' + (m ? '<br>Version de départ : ' + num(m.depart, 2) + ' s sur ' + num(m.lignes, 0) + ' lignes' : '');
-    document.getElementById('foot').innerHTML = 'Une mesure toutes les 5 à 15 minutes environ. On garde le <b>meilleur score</b> de chaque équipe : une version cassée ne fait rien perdre.' + (stale ? '<br><b>La mesure en ligne semble arrêtée.</b> Mesurez sur votre PC avec le projet Mesure, et notez votre score au tableau.' : '');
+    var vie = data.veille || data.maj;
+    var stale = vie && (Date.now() - new Date(vie).getTime()) > 15 * 60000;
+    document.getElementById('live').innerHTML = '<span class="dot' + (stale ? ' stale' : '') + '"></span>Dernière mesure <b>' + (data.maj ? ago(data.maj) : '—') + '</b>' + (m ? '<br>Version d'origine : ' + num(m.depart, 2) + ' s sur ' + num(m.lignes, 0) + ' lignes' : '');
+    document.getElementById('foot').innerHTML = 'Chaque push est mesuré 1 à 2 minutes plus tard. On garde le <b>meilleur score</b> de chaque équipe : une version cassée ne fait rien perdre.' + (stale ? '<br><b>La mesure en ligne semble arrêtée.</b> Mesurez sur votre PC avec le projet Mesure, et notez votre score au tableau.' : '');
   }
   function load() {
     fetch(DATA + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(render).catch(function () {

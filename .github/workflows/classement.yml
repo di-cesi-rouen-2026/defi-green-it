@@ -1,8 +1,11 @@
 name: Classement
 
+# Surveillance continue en semaine (7h-19h, heure de Paris) : chaque run surveille les dépôts pendant 25 minutes,
+# et mesure une version 1 à 2 minutes après chaque push. Un nouveau run prend le relais toutes les 10 minutes
+# (les runs se suivent sans se chevaucher). Lancement à la main : onglet Actions › Classement › Run workflow.
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/10 6-17 * * 1-5"
   workflow_dispatch:
   push:
     branches: [main]
@@ -15,9 +18,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  manche:
+  surveiller:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,25 +36,12 @@ jobs:
           fi
           cp site-src/index.html site/index.html
 
-      - name: Récupérer le code des groupes
-        env:
-          TOKEN: ${{ secrets.GROUPES_TOKEN }}
-        run: python3 bench/fetch.py groupes.json sources
-
       - name: Préparer l'image .NET
         run: docker pull -q mcr.microsoft.com/dotnet/sdk:10.0
 
-      - name: Mesurer
-        run: python3 bench/bench.py sources site/data.json --lignes 20000
-
-      - name: Publier
-        if: always()
+      - name: Surveiller et mesurer (25 minutes)
         env:
+          TOKEN: ${{ secrets.GROUPES_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          test -s site/data.json || exit 0
-          cd site
-          git init -q -b gh-pages
-          git add index.html data.json
-          git -c user.name="classement" -c user.email="classement@users.noreply.github.com" commit -q -m "Manche $(date -u +%H:%M)"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" gh-pages
+          REPO: ${{ github.repository }}
+        run: python3 bench/loop.py groupes.json site 25 --lignes 20000
