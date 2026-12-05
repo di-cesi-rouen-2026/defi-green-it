@@ -36,8 +36,10 @@ jobs:
           fi
           cp site-src/index.html site/index.html
 
-      - name: Préparer l'image .NET
-        run: docker pull -q mcr.microsoft.com/dotnet/sdk:10.0
+      - name: Préparer les images .NET et Python
+        run: |
+          docker pull -q mcr.microsoft.com/dotnet/sdk:10.0
+          docker pull -q python:3.12-slim
 
       - name: Surveiller et mesurer (25 minutes)
         env:

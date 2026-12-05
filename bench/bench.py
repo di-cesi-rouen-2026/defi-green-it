@@ -1,9 +1,11 @@
 """Défi Green IT · une manche de mesure.
 
-Pour chaque groupe (dossier sources/<id>/Defi) et pour la version de départ (bench/depart) :
-compile dans un conteneur sans réseau, lance 3 fois sur un fichier tiré au hasard, vérifie les 4 résultats,
-garde le temps médian. Le score d'un groupe = temps du départ / temps du groupe, mesurés dans la même manche.
-Met à jour site/data.json (historique conservé) sans jamais effacer les anciens scores.
+Deux langages, deux classements : C# (dossier Defi, référence bench/depart) et Python (python/defi.py,
+référence bench/depart_py). Un langage est mesuré pour un groupe s'il a été modifié par rapport à la version
+d'origine (bench/origine) ; si le groupe n'a rien modifié, on mesure le C#.
+Chaque mesure : conteneur sans réseau, 3 lancements sur un fichier tiré au hasard, 4 résultats vérifiés,
+temps médian. Score = temps de la référence / temps du groupe, dans le même langage et la même manche.
+Met à jour site/data.json (C# dans data["groupes"], Python dans data["python"]) sans effacer les anciens scores.
 
 Usage : python3 bench.py <dossier_sources> <data.json> [--lignes N]
 """
@@ -13,6 +15,7 @@ SRC, DATA = sys.argv[1], sys.argv[2]
 N = int(sys.argv[sys.argv.index("--lignes") + 1]) if "--lignes" in sys.argv else 30000
 HERE = os.path.dirname(os.path.abspath(__file__))
 IMAGE = os.environ.get("DEFI_IMAGE", "mcr.microsoft.com/dotnet/sdk:10.0")
+PY_IMAGE = os.environ.get("DEFI_PY_IMAGE", "python:3.12-slim")
 RUNS, TIMEOUT_RUN, TIMEOUT_BUILD = 3, int(os.environ.get("DEFI_TIMEOUT", "60")), 240
 HIST = 60  # mesures gardées par groupe
 
@@ -47,10 +50,30 @@ def build(src_dir, out_dir):
     return ok, (out + err)[-1500:]
 
 
-def run_once(out_dir, data_dir):
-    script = ('echo "@@T0 $(date +%s%N)"; timeout ' + str(TIMEOUT_RUN) +
-              ' dotnet /app/Defi.dll /data/releves.csv; echo "@@RC $?"; echo "@@T1 $(date +%s%N)"')
-    rc, out, err = docker(["-v", f"{out_dir}:/app:ro", "-v", f"{data_dir}:/data:ro", IMAGE, "sh", "-c", script],
+LANGS = {
+    "cs": {"image": IMAGE, "cmd": "dotnet /app/Defi.dll"},
+    "py": {"image": PY_IMAGE, "cmd": "python3 -I /app/defi.py"},
+}
+
+
+def prepare_py(src_file, out_dir):
+    os.makedirs(out_dir, exist_ok=True)
+    shutil.copy(src_file, os.path.join(out_dir, "defi.py"))
+    os.chmod(out_dir, 0o755)
+    return True, ""
+
+
+def norm(path):
+    try:
+        return re.sub(r"\s+", "", open(path, encoding="utf-8", errors="replace").read())
+    except Exception:
+        return None
+
+
+def run_once(out_dir, data_dir, lang="cs"):
+    script = ('echo "@@T0 $(date +%s%N)"; timeout ' + str(TIMEOUT_RUN) + ' ' + LANGS[lang]["cmd"] +
+              ' /data/releves.csv; echo "@@RC $?"; echo "@@T1 $(date +%s%N)"')
+    rc, out, err = docker(["-v", f"{out_dir}:/app:ro", "-v", f"{data_dir}:/data:ro", LANGS[lang]["image"], "sh", "-c", script],
                           TIMEOUT_RUN + 60)
     if rc is None:
         return None, "", "trop long"
@@ -86,10 +109,10 @@ def check(output, att):
     return ""
 
 
-def measure(out_dir, data_dir, att):
+def measure(out_dir, data_dir, att, lang="cs"):
     times = []
     for _ in range(RUNS):
-        t, output, err = run_once(out_dir, data_dir)
+        t, output, err = run_once(out_dir, data_dir, lang)
         if err:
             return None, err
         bad = check(output, att)
@@ -113,21 +136,40 @@ def main():
     os.chmod(data_dir, 0o755)
     log("Données :", N, "lignes, graine", seed)
 
-    ok, msg = build(os.path.join(HERE, "depart"), os.path.join(root, "out", "_depart"))
-    if not ok:
-        log("La version de départ ne compile pas :", msg); sys.exit(1)
-    t_ref, err = measure(os.path.join(root, "out", "_depart"), data_dir, att)
-    if err:
-        log("La version de départ échoue :", err); sys.exit(1)
-    log(f"Départ : {t_ref:.3f} s")
+    # Quels langages mesurer pour chaque groupe ?
+    plan = {}
+    for gid in sorted(os.listdir(SRC)):
+        base = os.path.join(SRC, gid)
+        langs = []
+        if norm(os.path.join(base, "python", "defi.py")) not in (None, norm(os.path.join(HERE, "origine", "defi.py"))):
+            langs.append("py")
+        if norm(os.path.join(base, "Defi", "Program.cs")) != norm(os.path.join(HERE, "origine", "Program.cs")) or not langs:
+            langs.append("cs")
+        plan[gid] = langs
+    needed = {l for ls in plan.values() for l in ls}
+
+    ref = {}
+    if "cs" in needed:
+        ok, msg = build(os.path.join(HERE, "depart"), os.path.join(root, "out", "_depart"))
+        if not ok:
+            log("La version de départ C# ne compile pas :", msg); sys.exit(1)
+        ref["cs"], err = measure(os.path.join(root, "out", "_depart"), data_dir, att, "cs")
+        if err:
+            log("La version de départ C# échoue :", err); sys.exit(1)
+        log(f"Départ C# : {ref['cs']:.3f} s")
+    if "py" in needed:
+        prepare_py(os.path.join(HERE, "depart_py", "defi.py"), os.path.join(root, "out", "_depart_py"))
+        ref["py"], err = measure(os.path.join(root, "out", "_depart_py"), data_dir, att, "py")
+        if err:
+            log("La version de départ Python échoue :", err); sys.exit(1)
+        log(f"Départ Python : {ref['py']:.3f} s")
+    data.setdefault("python", {"groupes": {}, "manches": []})
 
     for gid in sorted(os.listdir(SRC)):
-        proj = os.path.join(SRC, gid, "Defi")
-        g = data["groupes"].setdefault(gid, {"nom": gid, "meilleur": None, "historique": []})
+        nom = None
         try:
             nom = open(os.path.join(SRC, gid, "equipe.txt"), encoding="utf-8").read().strip().splitlines()[0]
-            if not nom.lower().startswith("nom de votre"):
-                g["nom"] = re.sub(r"[<>&\"']", "", nom)[:32] or gid
+            nom = None if nom.lower().startswith("nom de votre") else (re.sub(r"[<>&\"']", "", nom)[:32] or None)
         except Exception:
             pass
         sha = ""
@@ -135,30 +177,40 @@ def main():
             sha = open(os.path.join(SRC, gid, ".sha")).read().strip()[:7]
         except Exception:
             pass
-        last = g["historique"][-1] if g["historique"] else None
-        entry = {"t": now, "sha": sha}
-        if os.path.exists(os.path.join(SRC, gid, ".inaccessible")):
-            entry.update(statut="absent", detail="Dépôt pas encore lisible par le classement")
-        elif not os.path.exists(os.path.join(proj, "Defi.csproj")):
-            entry.update(statut="absent", detail="Defi/Defi.csproj introuvable")
-        if "statut" not in entry:
-            out_dir = os.path.join(root, "out", gid)
-            ok, msg = build(proj, out_dir)
-            if not ok:
-                entry.update(statut="compile", detail="Le code ne compile pas")
-            else:
-                t, err = measure(out_dir, data_dir, att)
-                if err:
-                    entry.update(statut="lent" if err == "trop long" else "faux" if ("faux" in err or "fausse" in err or "illisible" in err) else "erreur", detail=err)
+        for lang in plan[gid]:
+            groupes = data["groupes"] if lang == "cs" else data["python"]["groupes"]
+            g = groupes.setdefault(gid, {"nom": gid, "meilleur": None, "historique": []})
+            if nom:
+                g["nom"] = nom
+            entry = {"t": now, "sha": sha}
+            if os.path.exists(os.path.join(SRC, gid, ".inaccessible")):
+                entry.update(statut="absent", detail="Dépôt pas encore lisible par le classement")
+            elif lang == "cs" and not os.path.exists(os.path.join(SRC, gid, "Defi", "Defi.csproj")):
+                entry.update(statut="absent", detail="Defi/Defi.csproj introuvable")
+            if "statut" not in entry:
+                out_dir = os.path.join(root, "out", gid + "_" + lang)
+                if lang == "cs":
+                    ok, msg = build(os.path.join(SRC, gid, "Defi"), out_dir)
                 else:
-                    sp = t_ref / t
-                    entry.update(statut="ok", temps=round(t, 3), score=round(sp, 2))
-                    if g["meilleur"] is None or sp > g["meilleur"]["score"]:
-                        g["meilleur"] = {"score": round(sp, 2), "temps": round(t, 3), "t": now, "sha": sha}
-        g["historique"] = (g["historique"] + [entry])[-HIST:]
-        log(gid, entry)
+                    ok, msg = prepare_py(os.path.join(SRC, gid, "python", "defi.py"), out_dir)
+                if not ok:
+                    entry.update(statut="compile", detail="Le code ne compile pas")
+                else:
+                    t, err = measure(out_dir, data_dir, att, lang)
+                    if err:
+                        entry.update(statut="lent" if err == "trop long" else "faux" if ("faux" in err or "fausse" in err or "illisible" in err) else "erreur", detail=err)
+                    else:
+                        sp = ref[lang] / t
+                        entry.update(statut="ok", temps=round(t, 3), score=round(sp, 2))
+                        if g["meilleur"] is None or sp > g["meilleur"]["score"]:
+                            g["meilleur"] = {"score": round(sp, 2), "temps": round(t, 3), "t": now, "sha": sha}
+            g["historique"] = (g["historique"] + [entry])[-HIST:]
+            log(gid, lang, entry)
 
-    data["manches"] = (data.get("manches", []) + [{"t": now, "lignes": N, "depart": round(t_ref, 3)}])[-HIST:]
+    if "py" in ref:
+        data["python"]["manches"] = (data["python"].get("manches", []) + [{"t": now, "lignes": N, "depart": round(ref["py"], 3)}])[-HIST:]
+    if "cs" in ref:
+        data["manches"] = (data.get("manches", []) + [{"t": now, "lignes": N, "depart": round(ref["cs"], 3)}])[-HIST:]
     data["maj"] = now
     tmp = DATA + ".tmp"
     json.dump(data, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
