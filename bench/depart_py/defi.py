@@ -1,11 +1,25 @@
 # VERSION D'ORIGINE · NE PAS MODIFIER
 # Elle sert de référence à mesure.py : votre score = temps de cette version / temps de la vôtre.
 #
-# Lancement : python python/depart.py data/exemple.csv
+# Lancement : bouton Run de PyCharm ou VS Code (ou python python/depart.py). Le fichier de test est trouvé tout seul.
 import re
 import sys
 
-chemin = sys.argv[1] if len(sys.argv) > 1 else "data/exemple.csv"
+from pathlib import Path
+
+
+def fichier_de_test():
+    # Sans argument, le programme cherche son fichier de test en remontant les dossiers :
+    # le gros fichier créé par la mesure (.mesure/releves.csv, 20 000 lignes) s'il existe, sinon data/exemple.csv.
+    ici = Path(__file__).resolve().parent
+    for dossier in [ici, *ici.parents]:
+        for f in (dossier / ".mesure" / "releves.csv", dossier / "data" / "exemple.csv"):
+            if f.exists():
+                return str(f)
+    return "data/exemple.csv"
+
+
+chemin = sys.argv[1] if len(sys.argv) > 1 else fichier_de_test()
 
 
 def nombre(texte):

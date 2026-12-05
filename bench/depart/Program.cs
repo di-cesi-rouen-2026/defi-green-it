@@ -2,11 +2,11 @@
 // Elle sert de référence au projet Mesure : votre score = temps de cette version / temps de la vôtre.
 //
 //
-// Lancement : dotnet run --project Defi -- data/exemple.csv
+// Lancement : bouton Run de Rider (ou dotnet run --project Defi). Le fichier de test est trouvé tout seul.
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-string chemin = args.Length > 0 ? args[0] : Path.Combine("data", "exemple.csv");
+string chemin = args.Length > 0 ? args[0] : FichierDeTest();
 
 // 1. On lit tout le fichier d'un coup, puis on le découpe en lignes.
 string texte = File.ReadAllText(chemin);
@@ -69,3 +69,19 @@ Console.WriteLine("releves=" + releves);
 Console.WriteLine("max=" + max.ToString("0.0", CultureInfo.InvariantCulture) + " a " + quand);
 Console.WriteLine("energie_kwh=" + (total / 1000).ToString("0.000", CultureInfo.InvariantCulture));
 Console.WriteLine("moyenne_w=" + (somme / nb).ToString("0.0", CultureInfo.InvariantCulture));
+
+// Sans argument, le programme cherche son fichier de test en remontant les dossiers :
+// le gros fichier créé par la mesure (.mesure/releves.csv, 20 000 lignes) s'il existe, sinon data/exemple.csv.
+string FichierDeTest()
+{
+    var dossier = new DirectoryInfo(AppContext.BaseDirectory);
+    while (dossier != null)
+    {
+        string gros = Path.Combine(dossier.FullName, ".mesure", "releves.csv");
+        if (File.Exists(gros)) return gros;
+        string exemple = Path.Combine(dossier.FullName, "data", "exemple.csv");
+        if (File.Exists(exemple)) return exemple;
+        dossier = dossier.Parent;
+    }
+    return Path.Combine("data", "exemple.csv");
+}
