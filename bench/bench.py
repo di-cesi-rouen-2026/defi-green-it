@@ -147,6 +147,10 @@ def main():
             langs.append("cs")
         plan[gid] = langs
     needed = {l for ls in plan.values() for l in ls}
+    # Un groupe passé en Python sans toucher au C# quitte le classement C# (sa ligne à ×1 n'aurait plus de sens).
+    for gid, langs in plan.items():
+        if langs == ["py"]:
+            data["groupes"].pop(gid, None)
 
     ref = {}
     if "cs" in needed:
